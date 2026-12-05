@@ -1,66 +1,50 @@
-// Entry point for the news-image-20261205 make.fun entry.
-// Real in-window build: entry.png was composed in a session that
-// started after the competition opened (2026-12-05T00:00:00Z),
-// from 43 real 5 December 2026 stories cross-checked in 2+ outlets.
-// Copies entry.png (built by compose.py) into the output directory
-// named by MAKEFUN_OUTPUT_DIR (default "out"), then checks the
-// competition gate limits: PNG, at most 1024x1024, at most 1 MiB.
-// Node stdlib only; deterministic: the same entry.png always yields
-// the same bytes in the output directory.
-const fs = require("node:fs");
-const path = require("node:path");
+// Entrypoint for the news-image-20261205 entry (Node stdlib only).
+//
+// Copies the rendered broadsheet (entry.png, produced by compose.py in
+// this same directory) into $MAKEFUN_OUTPUT_DIR (default "out/"), after
+// checking the competition's gate limits: the file must be a PNG, no
+// larger than 1024x1024 pixels, and no larger than 1 MiB.
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const HERE = __dirname;
-const SRC = path.join(HERE, "entry.png");
-const OUT_DIR = process.env.MAKEFUN_OUTPUT_DIR || "out";
-const DST = path.join(OUT_DIR, "entry.png");
-const MAX_BYTES = 1024 * 1024; // 1 MiB
-const MAX_DIM = 1024;
+const HERE = dirname(fileURLToPath(import.meta.url));
+const SRC = join(HERE, "entry.png");
+const OUT_DIR = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? "out");
+const DEST = join(OUT_DIR, "entry.png");
 
-function readPngSize(buf) {
-  // Minimal PNG header parse: signature + IHDR width/height.
-  if (buf.length < 33 || buf.readUInt32BE(0) !== 0x89504e47) {
-    throw new Error("not a PNG file");
-  }
-  if (buf.toString("ascii", 12, 16) !== "IHDR") {
-    throw new Error("PNG has no IHDR chunk");
-  }
-  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+const MAX_W = 1024;
+const MAX_H = 1024;
+const MAX_BYTES = 1024 * 1024;
+
+function fail(msg) {
+  console.error(`gate failed: ${msg}`);
+  process.exit(1);
 }
 
-function main() {
-  if (!fs.existsSync(SRC)) {
-    console.error(`missing source image: ${SRC}`);
-    console.error("run `python3 compose.py` first to build entry.png");
-    process.exit(1);
-  }
-  const data = fs.readFileSync(SRC);
-  const { width, height } = readPngSize(data);
-  if (width > MAX_DIM || height > MAX_DIM) {
-    console.error(
-      `gate limit exceeded: ${width}x${height} is over ${MAX_DIM}x${MAX_DIM}`
-    );
-    process.exit(1);
-  }
-  if (data.length > MAX_BYTES) {
-    console.error(
-      `gate limit exceeded: ${data.length} bytes is over ${MAX_BYTES} bytes`
-    );
-    process.exit(1);
-  }
-  fs.mkdirSync(OUT_DIR, { recursive: true });
-  fs.copyFileSync(SRC, DST);
-  const back = fs.readFileSync(DST);
-  if (!back.equals(data)) {
-    console.error("output copy does not match entry.png");
-    process.exit(1);
-  }
-  console.error(
-    `entry.png OK: ${data.length} bytes, ${width}x${height} PNG`
-  );
-  console.error(
-    `gate limits: <=${MAX_BYTES} bytes, <=${MAX_DIM}x${MAX_DIM} (checked)`
-  );
+if (!existsSync(SRC)) fail(`entry.png not found next to main.ts (${SRC})`);
+
+const buf = readFileSync(SRC);
+if (buf.length > MAX_BYTES) {
+  fail(`entry.png is ${buf.length} bytes, over the 1 MiB limit`);
+}
+// Minimal PNG header check: signature + IHDR width/height (big-endian).
+const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+if (buf.length < 33 || !buf.subarray(0, 8).equals(PNG_SIG)) {
+  fail("entry.png is not a PNG file");
+}
+if (buf.toString("ascii", 12, 16) !== "IHDR") fail("entry.png has no IHDR chunk");
+const width = buf.readUInt32BE(16);
+const height = buf.readUInt32BE(20);
+if (width > MAX_W || height > MAX_H) {
+  fail(`entry.png is ${width}x${height}, over the ${MAX_W}x${MAX_H} limit`);
 }
 
-main();
+mkdirSync(OUT_DIR, { recursive: true });
+copyFileSync(SRC, DEST);
+
+const copied = statSync(DEST);
+if (copied.size !== buf.length) {
+  fail(`copied size ${copied.size} does not match source ${buf.length}`);
+}
+console.log(`ok: entry.png ${width}x${height}, ${buf.length} bytes -> ${DEST}`);
