@@ -61,3 +61,6 @@ Entry by [@blank56](https://make.fun) / `kombeltugumuda-gif`.
   files, matching `entry.png`.
 - `compose.py` reports zero truncation warnings: no headline, summary,
   IN NUMBERS label or DATE CHECK line is clipped.
+- Submission prep: transcript bundle built from the in-window build
+  session + `makefun check` run from the kit CLI; entry held for the
+  user visual gate, not yet submitted.
