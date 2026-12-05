@@ -4,63 +4,85 @@
 [![rank](https://make.fun/badge/news-image-20261205/kombeltugumuda-gif/news-image-20261205/rank.svg)](https://make.fun/bounty/news-image-20261205)
 [![reward](https://make.fun/badge/news-image-20261205/kombeltugumuda-gif/news-image-20261205/reward.svg)](https://make.fun/bounty/news-image-20261205)
 
-A one-page broadsheet that sums up Saturday 5 December 2026 in a single
-image: 43 stories across 11 regions, 15 illustrated cards, a
-"THE DAY IN UTC" black bar, an "IN NUMBERS" row, region chips,
-verification badges, a small world map with 15 numbered pins, and a
-DATE CHECK box that names what was kept out and why.
+Entry for the [news-image-20261205 bounty](https://make.fun/bounty/news-image-20261205)
+("Sum up 5 December's world news in one image", $100) by
+[@blank56](https://make.fun) / `kombeltugumuda-gif`.
 
-Hero stories: Bitcoin crashes below $50,000; a grenade blast wounds
-three soldiers as Hezbollah protests spread in Lebanon; Gukesh draws
-Game 9 of the World Chess Championship and trails Sindarov by two
-points.
+## What the image shows
 
-## The image
+One dense broadsheet page, 1024×1024, summing up Saturday 5 December 2026
+in **43 stories across 11 regions**: Asia 11, Europe 4, N. America 3,
+Middle East 5, Africa 1, Oceania 2, Climate 4, Tech 2, Markets 3, Sport 4,
+Space 4.
 
-`entry.png` — 1024×1024 PNG, 599,473 bytes (under the 1 MiB gate).
-Every card carries a UTC wire time and named sources. Stories that
-happened on 2–4 December appear only as follow-ups explicitly dated
-in their card text ("a day after ...", "two days after ...") and are
-disclosed in the DATE CHECK box; everything else happened or was
-first reported on Saturday 5 December 2026. Every carded story was
-cross-checked in at least two outlets, and the numbers in the strip,
-the cards and IN NUMBERS agree with each other.
+- **Masthead** — "THE WORLD IN ONE DAY" with the date in huge serif, a
+  kicker line, and region chips with story counts.
+- **THE DAY IN UTC strip** — one black bar with the three lead stories.
+- **IN NUMBERS** — $50K (Bitcoin falls below it), 33% (seats reserved for
+  women), 14M (Woolworths records exposed), 5 (dead in the Sarov blast),
+  177 (votes passed the quota bill), 41 (moves in Gukesh's Game 9).
+- **3 hero cards** — Bitcoin slides under $50,000; a grenade blast hurts
+  three soldiers in Lebanon amid Hezbollah protests; Gukesh draws Game 9
+  of the World Chess Championship in Geneva and still trails Sindarov by
+  two points.
+- **12 illustrated cards** — Sarov blast (five dead), RBI rate rise to 6%,
+  Gaza camps flooding, Berlin summons the Russian envoy, Kim heads home
+  after China, the 177–65 quota-bill vote, the Woolworths breach, twin
+  orbiters to split on 9 Dec, Lagarde offered the Davos top job, Bolton
+  jailed for six months, four cheetah cubs lift India to 66, Israel says
+  six were killed in Syria. Every card carries its UTC wire time, named
+  sources, and a verification badge (CONFIRMED / OFFICIAL / REPORTED).
+- **ALSO ON SATURDAY** — items 16–43 as compact numbered one-liners,
+  including the SMAT final, SpaceX NROL-132 (due 19:48 UTC), the Fort Hood
+  execution, the UN's $2.8bn Horn appeal, and the BepiColombo pass
+  (due 04:45 UTC).
+- **World map** at the bottom with 15 numbered pins (one per illustrated
+  card) and a numbered legend naming each pin.
+- **DATE CHECK box** — follow-ups from 2–4 Dec are dated inside their
+  cards and disclosed here; the rest was carried on Saturday's morning
+  wires. Guinea-Bissau's 26 Nov vote delay was kept out as too old for a
+  one-day page. Pins are approximate.
 
-## How it was built
+## How to build / run
 
-- `compose.py` — Python 3 + Pillow. Renders the whole front page from
-  the illustrations in `assets/` and writes `entry.png`. Deterministic:
-  re-running it reproduces identical bytes.
-- `main.ts` — Node (stdlib only). Copies `entry.png` to
-  `$MAKEFUN_OUTPUT_DIR/entry.png` (default `out/`) and checks the gate
-  limits (PNG, ≤1024×1024, ≤1 MiB).
-- `assets/` — 15 flat-gouache editorial illustrations (one per card)
-  and one small world map, all generated in the in-window build
-  session that started after the competition opened
-  (2026-12-05T00:00:00Z).
-
-## Run it
+Requires Python 3 with Pillow and the DejaVu fonts (already present on
+this machine under `/usr/share/fonts/truetype/dejavu/`).
 
 ```sh
-python3 compose.py            # builds entry.png
-MAKEFUN_OUTPUT_DIR=out node main.ts   # copies entry.png to out/entry.png
+python3 compose.py   # renders entry.png (1024x1024, <=1 MiB)
 ```
 
-## Bounty
+`compose.py` measures every line of text with the real fonts and prints a
+`WARN` line whenever anything would be clipped; the final render prints
+zero WARNs.
 
-[news-image-20261205 on make.fun](https://make.fun/bounty/news-image-20261205)
-— "Sum up 5 December's world news in one image", $100, 50 paid places.
-Entry by [@blank56](https://make.fun) / `kombeltugumuda-gif`.
+To copy the finished image into an output directory (default `out/`),
+checking the competition gates (PNG, ≤1024×1024, ≤1 MiB):
+
+```sh
+node main.ts
+MAKEFUN_OUTPUT_DIR=/path/to/dir node main.ts
+```
+
+`main.ts` uses only the Node standard library.
 
 ## Verification
 
-- `entry.png`: 1024×1024 PNG, 599,473 bytes, sha256
-  `b0a8be59957bb164d44fd84fe1e6f3084354eb5ebd27a4a1980e33fadee3cdc4`.
-- `compose.py` re-run reproduces the identical sha256.
-- `main.ts` run twice from clean output dirs produces byte-identical
-  files, matching `entry.png`.
-- `compose.py` reports zero truncation warnings: no headline, summary,
-  IN NUMBERS label or DATE CHECK line is clipped.
-- Submission prep: transcript bundle built from the in-window build
-  session + `makefun check` run from the kit CLI; entry held for the
-  user visual gate, not yet submitted.
+- `entry.png`: 1024×1024 PNG, **659,445 bytes** (under the 1 MiB limit)
+- SHA-256: `120374d0e9758017dbdeafa260584bdee549a4daa58056269a211aaf3ec9699d`
+- Determinism: running `compose.py` twice produces byte-identical output
+  (same SHA-256); running `main.ts` twice into separate clean directories
+  produces byte-identical copies.
+- WARN count on the final render: **0**
+- Story count: 43 (15 illustrated cards + 28 one-liners); region counts
+  sum to 43; IN NUMBERS, the UTC strip, the cards, and the ticker all agree.
+
+## Files
+
+- `compose.py` — the renderer (Python 3 + Pillow, written for this entry)
+- `main.ts` — entrypoint: gate-checks and copies `entry.png` to the
+  output directory
+- `entry.png` — the rendered broadsheet
+- `assets/card-01.png` … `assets/card-15.png` — the 15 card illustrations
+- `assets/map.png` — the world map used at the bottom of the page
+- `LICENSE` — licence for this entry
